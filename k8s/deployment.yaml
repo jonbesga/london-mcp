@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: london-mcp
+  namespace: jon
+  labels:
+    app: london-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: london-mcp
+  template:
+    metadata:
+      labels:
+        app: london-mcp
+    spec:
+      # Otherwise Kubernetes injects Docker-links-style env vars for every
+      # Service in the namespace, e.g. LONDON_MCP_PORT=tcp://<ip>:80 — which
+      # collides with and overrides our own LONDON_MCP_PORT app setting.
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: regcred
+      containers:
+        - name: london-mcp
+          image: pdr.jonbesga.com/london-mcp:a5bfcdf
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi

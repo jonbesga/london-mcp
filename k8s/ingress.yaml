@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: london-mcp
+  namespace: jon
+  labels:
+    app: london-mcp
+  annotations:
+    external-dns.alpha.kubernetes.io/cloudflare-proxied: "false"
+    external-dns.alpha.kubernetes.io/hostname: london-mcp.nomaitech.com
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  tls:
+    - hosts:
+        - london-mcp.nomaitech.com
+      secretName: london-mcp-tls
+  rules:
+    - host: london-mcp.nomaitech.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: london-mcp
+                port:
+                  name: http
